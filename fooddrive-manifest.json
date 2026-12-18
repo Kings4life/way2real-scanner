@@ -1,0 +1,15 @@
+{
+  "name": "WAY2REAL Food Drive",
+  "short_name": "Food Drive",
+  "start_url": "/way2real-scanner/fooddrive.html",
+  "display": "standalone",
+  "background_color": "#091733",
+  "theme_color": "#091733",
+  "icons": [
+    {
+      "src": "https://github.io",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
