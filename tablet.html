@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WAY2REAL • Visitor Check-In Kiosk</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f4f6fa;
+      background-image: url('https://kings4life.github.io/way2real-scanner/banner-bg.png');
+      background-repeat: no-repeat;
+      background-position: center top;
+      background-attachment: scroll;
+      -webkit-background-size: cover;
+      background-size: cover;
+      color: #091733;
+      min-height: 100vh;
+    }
+
+
+    .topbar {
+      background: #091733;
+      color: #ffffff;
+      padding: 14px 24px;
+      border-bottom: 2px solid #e0b841;
+      overflow: hidden;
+    }
+    .brand { float: left; }
+    .brand-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 2px solid #e0b841;
+      background: #fff;
+      vertical-align: middle;
+      margin-right: 12px;
+    }
+    .brand-text {
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .brand-text h1 { font-size: 22px; color: #e0b841; }
+    .brand-text p { font-size: 12px; color: #e0b841; }
+    .nav-actions { float: right; padding-top: 12px; }
+    .present-pill {
+      display: inline-block;
+      background: #132a54;
+      border: 1px solid #e0b841;
+      color: #e0b841;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .home-btn {
+      background: transparent;
+      color: #ffffff;
+      border: 1px solid #ffffff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-left: 10px;
+      display: none;
+    }
+    .hero {
+      background: #0f2347;
+      color: #ffffff;
+      text-align: center;
+      padding: 28px 20px 32px;
+      border-bottom: 3px solid #e0b841;
+    }
+    .hero h2 { font-size: 30px; color: #e0b841; margin-bottom: 8px; }
+    .hero p { font-size: 16px; color: #cbd5e1; max-width: 600px; margin: 0 auto; }
+    .notice {
+      max-width: 820px;
+      margin: 18px auto 0;
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+    }
+    .notice.show { display: block; }
+    .notice.good { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .notice.warn { background: #fee2e2; color: #7f1d1d; border: 1px solid #fca5a5; }
+    .container {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 26px 20px 80px;
+      background: transparent;
+    }
+
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .cards-row {
+      width: 100%;
+      text-align: center;
+    }
+    .kiosk-card {
+      display: inline-block;
+      vertical-align: top;
+      width: 46%;
+      margin: 1.5%;
+      background: #0f2347;
+      color: #ffffff;
+      border: 2px solid #e0b841;
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .kiosk-card h3 { color: #e0b841; font-size: 22px; margin-bottom: 10px; text-transform: uppercase; }
+    .kiosk-card p { color: #cbd5e1; font-size: 15px; margin-bottom: 22px; line-height: 1.4; min-height: 42px; }
+    .btn-gold {
+      background: #e0b841;
+      color: #091733;
+      border: none;
+      border-radius: 8px;
+      padding: 15px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      width: 100%;
+      max-width: 240px;
+      -webkit-appearance: none;
+    }
+    .btn-gold.full-btn { max-width: 100%; margin-top: 10px; font-size: 17px; padding: 16px; }
+    .form-panel {
+      background: #0f2347;
+      color: #ffffff;
+      border: 2px solid #e0b841;
+      border-radius: 14px;
+      padding: 26px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .form-panel-header {
+      border-bottom: 1px solid #475569;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .form-panel-header h3 { color: #e0b841; font-size: 22px; float: left; }
+    .back-link {
+      float: right;
+      background: transparent;
+      border: 1px solid #e0b841;
+      color: #e0b841;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .field { margin-bottom: 16px; }
+    label { display: block; color: #e0b841; font-weight: bold; margin-bottom: 6px; font-size: 15px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      background: #091733;
+      color: #ffffff;
+      border: 1.5px solid #ffffff;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    .active-row {
+      background: #091733;
+      border: 1px solid #e0b841;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+    .active-info { float: left; }
+    .active-name { font-size: 17px; font-weight: bold; color: #ffffff; }
+    .active-meta { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
+    .btn-checkout {
+      float: right;
+      background: #e0b841;
+      color: #091733;
+      border: none;
+      border-radius: 6px;
+      padding: 11px 18px;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(9, 23, 51, 0.85);
+      z-index: 10000;
+      padding: 40px 20px;
+    }
+    .modal-box {
+      background: #0f2347;
+      color: #ffffff;
+      border: 2px solid #e0b841;
+      border-radius: 14px;
+      max-width: 460px;
+      margin: 40px auto 0;
+      padding: 26px;
+      text-align: center;
+    }
+  </style>
+
+  <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#071a35">
+<link rel="manifest" href="manifest.json">
+
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <img src="https://kings4life.github.io/way2real-scanner/way2real-logo.png" alt="WAY2REAL Logo" class="brand-logo" />
+      <div class="brand-text">
+        <h1>WAY2REAL</h1>
+        <p>Community Center • Visitor Portal</p>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <div class="present-pill">● <span id="presentCount">0 Present Now</span></div>
+      <button type="button" id="topHomeBtn" class="home-btn" onclick="showView('homeView')">← Home</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h2>Welcome to WAY2REAL</h2>
+    <p>We're glad you're here! Choose an option below to record your visit.</p>
+  </div>
+
+  <div id="notice" class="notice"></div>
+
+  <div class="container">
+    <!-- VIEW 1: HOME SCREEN -->
+    <div id="homeView" class="view active">
+      <div class="cards-row">
+        <div class="kiosk-card">
+          <h3>New Visitor</h3>
+          <p>First time here? Register your contact info and check in.</p>
+          <button type="button" class="btn-gold" onclick="showView('newVisitorView')">First-Time Check In</button>
+        </div>
+        <div class="kiosk-card">
+          <h3>Returning Visitor</h3>
+          <p>Already visited before? Complete a quick check-in.</p>
+          <button type="button" class="btn-gold" onclick="showView('returningVisitorView')">Returning Check In</button>
+        </div>
+        <div class="kiosk-card">
+          <h3>Check Out</h3>
+          <p>Leaving the center? Record your departure time.</p>
+          <button type="button" class="btn-gold" onclick="showView('checkoutView')">Check Out Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: NEW VISITOR FORM -->
+    <div id="newVisitorView" class="view">
+      <div class="form-panel">
+        <div class="form-panel-header">
+          <h3>First-Time Visitor Check-In</h3>
+          <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
+        </div>
+        <form id="newVisitorForm" onsubmit="submitVisitorForm(event, 'New')">
+          <div class="field">
+            <label for="company_New">Company / Organization</label>
+            <input id="company_New" type="text" placeholder="Enter company or organization" />
+          </div>
+          <div class="field">
+            <label for="firstName_New">First Name *</label>
+            <input id="firstName_New" type="text" placeholder="First name" required />
+          </div>
+          <div class="field">
+            <label for="lastName_New">Last Name *</label>
+            <input id="lastName_New" type="text" placeholder="Last name" required />
+          </div>
+          <div class="field">
+            <label for="email_New">Email</label>
+            <input id="email_New" type="email" placeholder="name@email.com" />
+          </div>
+          <div class="field">
+            <label for="phone_New">Phone *</label>
+            <input id="phone_New" type="tel" placeholder="555-555-0000" required />
+          </div>
+          <div class="field">
+            <label for="participationMain_New">Participation Type *</label>
+            <select id="participationMain_New" onchange="updateParticipationSub('New')" required>
+              <option value="">Select an option</option>
+              <option value="Clothing Closet Visitors">Clothing Closet Visitors</option>
+              <option value="Community Events">Community Events</option>
+              <option value="Food Pantry">Food Pantry</option>
+              <option value="Youth Services">Youth Services</option>
+            </select>
+          </div>
+          <div class="field" id="subWrap_New" style="display:none;">
+            <label id="subLabel_New" for="participationSub_New">Select Subcategory *</label>
+            <select id="participationSub_New">
+              <option value="">Select an option</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="details_New">Additional Details</label>
+            <textarea id="details_New" rows="2" placeholder="Any extra notes..."></textarea>
+          </div>
+          <button type="submit" id="submitBtn_New" class="btn-gold full-btn">Complete Check In</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- VIEW 3: RETURNING VISITOR FORM -->
+    <div id="returningVisitorView" class="view">
+      <div class="form-panel">
+        <div class="form-panel-header">
+          <h3>Returning Visitor Check-In</h3>
+          <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
+        </div>
+        <form id="returningVisitorForm" onsubmit="submitVisitorForm(event, 'Ret')">
+          <div class="field">
+            <label for="firstName_Ret">First Name *</label>
+            <input id="firstName_Ret" type="text" placeholder="First name" required />
+          </div>
+          <div class="field">
+            <label for="lastName_Ret">Last Name *</label>
+            <input id="lastName_Ret" type="text" placeholder="Last name" required />
+          </div>
+          <div class="field">
+            <label for="participationMain_Ret">Participation Type *</label>
+            <select id="participationMain_Ret" onchange="updateParticipationSub('Ret')" required>
+              <option value="">Select an option</option>
+              <option value="Clothing Closet Visitors">Clothing Closet Visitors</option>
+              <option value="Community Events">Community Events</option>
+              <option value="Food Pantry">Food Pantry</option>
+              <option value="Youth Services">Youth Services</option>
+            </select>
+          </div>
+          <div class="field" id="subWrap_Ret" style="display:none;">
+            <label id="subLabel_Ret" for="participationSub_Ret">Select Subcategory *</label>
+            <select id="participationSub_Ret">
+              <option value="">Select an option</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="details_Ret">Additional Details</label>
+            <textarea id="details_Ret" rows="2" placeholder="Any extra notes..."></textarea>
+          </div>
+          <button type="submit" id="submitBtn_Ret" class="btn-gold full-btn">Check In</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- VIEW 4: CHECK-OUT VIEW -->
+    <div id="checkoutView" class="view">
+      <div class="form-panel">
+        <div class="form-panel-header">
+          <h3>Visitor Check-Out</h3>
+          <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
+        </div>
+        <div class="field">
+          <label for="checkoutSearch">Search Your Name</label>
+          <input id="checkoutSearch" type="text" oninput="renderActiveVisitors()" placeholder="Type your name to check out..." autocomplete="off" />
+        </div>
+        <div id="activeList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Duplicate Match Modal -->
+  <div id="matchModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="color:#e0b841; margin-bottom:12px; font-size:20px;">Possible Returning Visitor Match</h3>
+      <p id="matchModalText" style="color:#cbd5e1; font-size:15px; line-height:1.5; margin-bottom:22px;"></p>
+      <div>
+        <button type="button" class="modal-btn-cancel" onclick="confirmSuggestedMatch(false)">No, Use Typed Name</button>
+        <button type="button" class="modal-btn-confirm" onclick="confirmSuggestedMatch(true)">Yes, That's Me</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzIEpJHiliaahnFRhvsLMEwmhmbaiZ_CL5FH2gXEsp8GTkKTha8ZwuSY4v8j-D3y9FW/exec';
+    var records = [];
+    var pendingCheckinData = null;
+
+    var W2R_SUBCATEGORIES = {
+      'Community Events': [
+        'Cardio Drumming',
+        'Computer lab',
+        'Conference Room',
+        'Dr Haire Meeting',
+        'Free Internet',
+        'Green screen room',
+        'Maintenance',
+        'Mental Health-Behavioral',
+        'Nutrition',
+        'Podcast-Training',
+        'Recording Studio',
+        'Staff',
+        'Training',
+        'Transportation'
+      ],
+      'Youth Services': [
+        'John Maxwell Leadership',
+        'Library',
+        'Mental Health-Behavioral',
+        'Mentorship',
+        'Substance Abuse',
+        'Tutoring'
+      ]
+    };
+
+    function showView(viewId) {
+      var views = document.querySelectorAll('.view');
+      for (var i = 0; i < views.length; i++) {
+        views[i].className = 'view';
+      }
+      document.getElementById(viewId).className = 'view active';
+      document.getElementById('topHomeBtn').style.display = (viewId === 'homeView') ? 'none' : 'inline-block';
+      if (viewId === 'checkoutView') {
+        document.getElementById('checkoutSearch').value = '';
+        renderActiveVisitors();
+      }
+    }
+
+    function showNotice(text, type) {
+      var el = document.getElementById('notice');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'notice show ' + type;
+      clearTimeout(showNotice.t);
+      showNotice.t = setTimeout(function() {
+        el.className = 'notice';
+      }, 6000);
+    }
+
+        function callBackend(payload, onSuccess, onError) {
+      google.script.run
+        .withSuccessHandler(function(responseText) {
+          try {
+            var json = JSON.parse(responseText);
+            if (!json.ok) {
+              if (onError) onError(new Error(json.error || 'Server error'));
+            } else {
+              if (onSuccess) onSuccess(json.data);
+            }
+          } catch (e) {
+            if (onError) onError(new Error('Invalid response from server'));
+          }
+        })
+        .withFailureHandler(function(err) {
+          if (onError) onError(new Error(err && err.message ? err.message : 'Server error'));
+        })
+        .processTabletAction(payload);
+    }
+
+    function loadData() {
+      callBackend({ action: 'getVisits' }, function(data) {
+        records = data || [];
+        var activeCount = 0;
+        for (var i = 0; i < records.length; i++) {
+          if (!records[i].out) activeCount++;
+        }
+        document.getElementById('presentCount').textContent = activeCount + ' Present Now';
+        renderActiveVisitors();
+      }, function(err) {
+        showNotice(err.message, 'warn');
+      });
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderActiveVisitors() {
+      var container = document.getElementById('activeList');
+      var query = (document.getElementById('checkoutSearch').value || '').toLowerCase().replace(/^\s+|\s+$/g, '');
+      var html = '';
+      var count = 0;
+
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        var rName = String(r.name || '');
+        if (!r.out && rName.toLowerCase().indexOf(query) !== -1) {
+          count++;
+          var timeStr = '';
+          if (r['in']) {
+            var d = new Date(r['in']);
+            if (!isNaN(d.getTime())) {
+              timeStr = ' • Checked in at ' + d.toLocaleTimeString();
+            }
+          }
+          html += '<div class="active-row">' +
+            '<div class="active-info"><div class="active-name">' + escapeHtml(rName) + '</div>' +
+            '<div class="active-meta">' + escapeHtml(r.reason) + timeStr + '</div></div>' +
+            '<button type="button" class="btn-checkout" onclick="handleCheckout(\'' + escapeHtml(r.id) + '\')">Sign Out</button>' +
+            '</div>';
+        }
+      }
+
+      if (count === 0) {
+        container.innerHTML = '<p style="color:#cbd5e1; margin-top:12px;">No matching active visitors found.</p>';
+      } else {
+        container.innerHTML = html;
+      }
+    }
+
+    function updateParticipationSub(key) {
+      var main = document.getElementById('participationMain_' + key).value;
+      var wrap = document.getElementById('subWrap_' + key);
+      var sub = document.getElementById('participationSub_' + key);
+      var lbl = document.getElementById('subLabel_' + key);
+
+      sub.innerHTML = '<option value="">Select an option</option>';
+      if (W2R_SUBCATEGORIES[main]) {
+        lbl.textContent = main + ' — Select Subcategory *';
+        var list = W2R_SUBCATEGORIES[main];
+        for (var i = 0; i < list.length; i++) {
+          var opt = document.createElement('option');
+          opt.value = list[i];
+          opt.textContent = list[i];
+          sub.appendChild(opt);
+        }
+        wrap.style.display = 'block';
+        sub.required = true;
+      } else {
+        wrap.style.display = 'none';
+        sub.required = false;
+      }
+    }
+
+    function submitVisitorForm(e, key) {
+      if (e && e.preventDefault) e.preventDefault();
+      var first = document.getElementById('firstName_' + key).value.replace(/^\s+|\s+$/g, '');
+      var last = document.getElementById('lastName_' + key).value.replace(/^\s+|\s+$/g, '');
+      var fullName = first + ' ' + last;
+
+      for (var i = 0; i < records.length; i++) {
+        var r = records[i];
+        var existingName = String(r.name || '').replace(/^\s+|\s+$/g, '').toLowerCase();
+        if (!r.out && existingName === fullName.toLowerCase()) {
+          showNotice(r.name + ' is already checked in! Please use Check Out first.', 'warn');
+          return;
+        }
+      }
+
+      var mainType = document.getElementById('participationMain_' + key).value;
+      var subType = document.getElementById('participationSub_' + key).value;
+      var finalReason = subType ? (mainType + ' - ' + subType) : mainType;
+
+      var details = document.getElementById('details_' + key).value.replace(/^\s+|\s+$/g, '');
+      if (key === 'New') {
+        var company = document.getElementById('company_New').value.replace(/^\s+|\s+$/g, '');
+        if (company) {
+          details = 'Org: ' + company + (details ? ' | ' + details : '');
+        }
+      }
+
+      var visitor = {
+        name: fullName,
+        email: key === 'New' ? document.getElementById('email_New').value.replace(/^\s+|\s+$/g, '') : '',
+        phone: key === 'New' ? document.getElementById('phone_New').value.replace(/^\s+|\s+$/g, '') : '',
+        reason: finalReason,
+        visitDetails: details
+      };
+
+      var btn = document.getElementById('submitBtn_' + key);
+      if (btn) btn.disabled = true;
+
+      callBackend({
+        action: 'checkin',
+        visitor: visitor,
+        confirmMatch: false,
+        forceNew: false
+      }, function(res) {
+        if (btn) btn.disabled = false;
+        if (res.match) {
+          pendingCheckinData = { visitor: visitor, matchName: res.match.name, formId: e.target.id, key: key };
+          var msg = (res.matchType === 'exact')
+            ? 'We found an existing record for "' + res.match.name + '". Would you like to check in under this name?'
+            : 'Did you mean "' + res.match.name + '"? (You entered "' + fullName + '")';
+          document.getElementById('matchModalText').textContent = msg;
+          document.getElementById('matchModal').style.display = 'block';
+          return;
+        }
+        finishCheckinUI(e.target.id, key, res.name, finalReason);
+      }, function(err) {
+        if (btn) btn.disabled = false;
+        showNotice(err.message, 'warn');
+      });
+    }
+
+    function confirmSuggestedMatch(useSuggested) {
+      document.getElementById('matchModal').style.display = 'none';
+      if (!pendingCheckinData) return;
+
+      var data = pendingCheckinData;
+      var finalVisitor = {
+        name: useSuggested ? data.matchName : data.visitor.name,
+        email: data.visitor.email,
+        phone: data.visitor.phone,
+        reason: data.visitor.reason,
+        visitDetails: data.visitor.visitDetails
+      };
+
+      callBackend({
+        action: 'checkin',
+        visitor: finalVisitor,
+        confirmMatch: true,
+        forceNew: !useSuggested
+      }, function(res) {
+        finishCheckinUI(data.formId, data.key, res.name, finalVisitor.reason);
+        pendingCheckinData = null;
+      }, function(err) {
+        showNotice(err.message, 'warn');
+      });
+    }
+
+    function finishCheckinUI(formId, key, savedName, reason) {
+      document.getElementById(formId).reset();
+      updateParticipationSub(key);
+      showNotice('Welcome ' + savedName + '! You are checked in for ' + reason + '.', 'good');
+      showView('homeView');
+      loadData();
+    }
+
+    function handleCheckout(id) {
+      callBackend({ action: 'checkout', id: id }, function(res) {
+        showNotice(res.name + ' has been checked out. Have a great day!', 'good');
+        showView('homeView');
+        loadData();
+      }, function(err) {
+        showNotice(err.message, 'warn');
+      });
+    }
+
+    loadData();
+    setInterval(loadData, 30000);
+  </script>
+</body>
+</html>
+
