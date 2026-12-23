@@ -1,0 +1,9 @@
+{
+  "name": "WAY2REAL Visitor Check-In",
+  "short_name": "WAY2REAL",
+  "start_url": "tablet.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#071a35",
+  "theme_color": "#071a35"
+}
