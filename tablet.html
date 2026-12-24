@@ -280,7 +280,7 @@
           </div>
          <div class="field" style="position:relative;">
   <label for="firstName_Ret">First Name *</label>
-  <input id="firstName_Ret" type="text" autocomplete="off" autocorrect="off" placeholder="Start typing first or last name..." required />
+  <input id="firstName_Ret" type="text" oninput="filterReturningNames()" autocomplete="off" autocorrect="off" placeholder="Start typing first or last name..." required />
   <div id="retNameSuggestions" style="display:none; background:#091733; border:1px solid #e0b841; border-radius:6px; margin-top:4px; max-height:180px; overflow-y:auto;"></div>
 </div>
 
@@ -746,7 +746,7 @@
         showNotice(err.message, 'warn');
       });
     }
-    function selectReturningVisitor(fullName) {
+        function selectReturningVisitor(fullName) {
       var parts = String(fullName || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
       document.getElementById('firstName_Ret').value = parts[0] || '';
       document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
@@ -754,42 +754,44 @@
       if (box) box.style.display = 'none';
     }
 
-    (function() {
+    function filterReturningNames() {
       var input = document.getElementById('firstName_Ret');
       var box = document.getElementById('retNameSuggestions');
       if (!input || !box) return;
 
-      input.oninput = function() {
-        var val = this.value.replace(/^\s+|\s+$/g, '').toLowerCase();
-        if (!val) {
-          box.style.display = 'none';
-          box.innerHTML = '';
-          return;
+      var val = input.value.replace(/^\s+|\s+$/g, '').toLowerCase();
+      if (!val) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      var seen = {};
+      var html = '';
+      var count = 0;
+
+      for (var i = 0; i < records.length; i++) {
+        var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
+        var key = fullName.toLowerCase();
+        if (fullName && !seen[key] && key.indexOf(val) !== -1) {
+          seen[key] = true;
+          count++;
+          var safeAttr = fullName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          html += '<div onclick="selectReturningVisitor(\'' + safeAttr + '\')" ' +
+            'style="padding:12px 14px; border-bottom:1px solid #1e3a6e; color:#ffffff; font-size:16px; cursor:pointer;">' +
+            escapeHtml(fullName) + '</div>';
+          if (count >= 8) break;
         }
-        var seen = {};
-        var html = '';
-        var count = 0;
-        for (var i = 0; i < records.length; i++) {
-          var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
-          var key = fullName.toLowerCase();
-          if (fullName && !seen[key] && key.indexOf(val) !== -1) {
-            seen[key] = true;
-            count++;
-            var safeAttr = fullName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-            html += '<div onclick="selectReturningVisitor(\'' + safeAttr + '\')" ' +
-              'style="padding:12px 14px; border-bottom:1px solid #1e3a6e; color:#ffffff; font-size:16px; cursor:pointer;">' +
-              escapeHtml(fullName) + '</div>';
-            if (count >= 8) break;
-          }
-        }
-        if (count > 0) {
-          box.innerHTML = html;
-          box.style.display = 'block';
-        } else {
-          box.style.display = 'none';
-        }
-      };
-    })();
+      }
+
+      if (count > 0) {
+        box.innerHTML = html;
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
 
     loadPortalConfig();
     loadData();
