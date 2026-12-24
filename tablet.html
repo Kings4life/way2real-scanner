@@ -278,11 +278,12 @@
             <label for="company_New">Company / Organization</label>
             <input id="company_New" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="Enter company or organization" />
           </div>
-         <div class="field">
+         <div class="field" style="position:relative;">
   <label for="firstName_Ret">First Name *</label>
-  <input id="firstName_Ret" list="returningNamesList" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="First name" required />
-  <datalist id="returningNamesList"></datalist>
+  <input id="firstName_Ret" type="text" autocomplete="off" autocorrect="off" placeholder="Start typing first or last name..." required />
+  <div id="retNameSuggestions" style="display:none; background:#091733; border:1px solid #e0b841; border-radius:6px; margin-top:4px; max-height:180px; overflow-y:auto;"></div>
 </div>
+
           <div class="field">
             <label for="lastName_New">Last Name *</label>
             <input id="lastName_New" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="Last name" required />
@@ -524,21 +525,52 @@
       });
     }
 
-    var retFirstInput = document.getElementById('firstName_Ret');
-    if (retFirstInput) {
+        var retFirstInput = document.getElementById('firstName_Ret');
+    var retSuggestBox = document.getElementById('retNameSuggestions');
+
+    function selectReturningVisitor(fullName) {
+      var parts = String(fullName || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
+      document.getElementById('firstName_Ret').value = parts[0] || '';
+      document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
+      if (retSuggestBox) retSuggestBox.style.display = 'none';
+    }
+
+    if (retFirstInput && retSuggestBox) {
       retFirstInput.oninput = function() {
         var val = this.value.replace(/^\s+|\s+$/g, '').toLowerCase();
+        if (!val) {
+          retSuggestBox.style.display = 'none';
+          retSuggestBox.innerHTML = '';
+          return;
+        }
+
+        var seen = {};
+        var html = '';
+        var count = 0;
+
         for (var i = 0; i < records.length; i++) {
           var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
-          if (fullName.toLowerCase() === val) {
-            var parts = fullName.split(/\s+/);
-            document.getElementById('firstName_Ret').value = parts[0] || '';
-            document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
-            break;
+          var key = fullName.toLowerCase();
+          if (fullName && !seen[key] && key.indexOf(val) !== -1) {
+            seen[key] = true;
+            count++;
+            var safeAttr = fullName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+            html += '<div onclick="selectReturningVisitor(\'' + safeAttr + '\')" ' +
+              'style="padding:12px 14px; border-bottom:1px solid #1e3a6e; color:#ffffff; font-size:16px; cursor:pointer;">' +
+              escapeHtml(fullName) + '</div>';
+            if (count >= 8) break;
           }
+        }
+
+        if (count > 0) {
+          retSuggestBox.innerHTML = html;
+          retSuggestBox.style.display = 'block';
+        } else {
+          retSuggestBox.style.display = 'none';
         }
       };
     }
+
 
 
     function escapeHtml(str) {
