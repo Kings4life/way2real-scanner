@@ -278,10 +278,11 @@
             <label for="company_New">Company / Organization</label>
             <input id="company_New" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="Enter company or organization" />
           </div>
-          <div class="field">
-            <label for="firstName_New">First Name *</label>
-            <input id="firstName_New" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="First name" required />
-          </div>
+         <div class="field">
+  <label for="firstName_Ret">First Name *</label>
+  <input id="firstName_Ret" list="returningNamesList" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="First name" required />
+  <datalist id="returningNamesList"></datalist>
+</div>
           <div class="field">
             <label for="lastName_New">Last Name *</label>
             <input id="lastName_New" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="Last name" required />
@@ -491,25 +492,54 @@
       });
     }
 
-    function loadData() {
+        function loadData() {
       callBackend({ action: 'getVisits' }, function(data) {
         records = data || [];
         var activeCount = 0;
+        var seen = {};
+        var optionsHtml = '';
+
         for (var i = 0; i < records.length; i++) {
           var outStr = String(records[i].out || '').trim();
           if (!outStr || outStr === '—' || outStr === '-') {
             activeCount++;
           }
+          var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
+          var key = fullName.toLowerCase();
+          if (fullName && !seen[key]) {
+            seen[key] = true;
+            optionsHtml += '<option value="' + escapeHtml(fullName) + '">' + escapeHtml(fullName) + '</option>';
+          }
         }
+
         var countEl = document.getElementById('presentCount');
-        if (countEl) {
-          countEl.innerHTML = activeCount + ' Present Now';
-        }
+        if (countEl) countEl.innerHTML = activeCount + ' Present Now';
+
+        var datalist = document.getElementById('returningNamesList');
+        if (datalist) datalist.innerHTML = optionsHtml;
+
         renderActiveVisitors();
       }, function(err) {
         showNotice(err.message, 'warn');
       });
     }
+
+    var retFirstInput = document.getElementById('firstName_Ret');
+    if (retFirstInput) {
+      retFirstInput.oninput = function() {
+        var val = this.value.replace(/^\s+|\s+$/g, '').toLowerCase();
+        for (var i = 0; i < records.length; i++) {
+          var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
+          if (fullName.toLowerCase() === val) {
+            var parts = fullName.split(/\s+/);
+            document.getElementById('firstName_Ret').value = parts[0] || '';
+            document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
+            break;
+          }
+        }
+      };
+    }
+
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
