@@ -222,6 +222,19 @@
       padding: 10px 16px;
       font-weight: bold;
     }
+        .form-row {
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .form-row .field {
+      float: left;
+      width: 48.5%;
+      margin-bottom: 0;
+    }
+    .form-row .field:first-child {
+      margin-right: 3%;
+    }
+
   </style>
 </head>
 <body>
@@ -321,20 +334,24 @@
       </div>
     </div>
 
+        <!-- VIEW 3: RETURNING VISITOR FORM -->
     <div id="returningVisitorView" class="view">
       <div class="form-panel">
         <div class="form-panel-header">
           <h3>Returning Visitor Check-In</h3>
           <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
         </div>
-        <form id="returningVisitorForm" autocomplete="off" onsubmit="submitVisitorForm(event, 'Ret')">
-          <div class="field">
-            <label for="firstName_Ret">First Name *</label>
-            <input id="firstName_Ret" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="First name" required />
-          </div>
-          <div class="field">
-            <label for="lastName_Ret">Last Name *</label>
-            <input id="lastName_Ret" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="Last name" required />
+        <form id="returningVisitorForm" onsubmit="submitVisitorForm(event, 'Ret')">
+          <datalist id="returningNamesList"></datalist>
+          <div class="form-row">
+            <div class="field">
+              <label for="firstName_Ret">First Name *</label>
+              <input id="firstName_Ret" list="returningNamesList" type="text" placeholder="First name" required />
+            </div>
+            <div class="field">
+              <label for="lastName_Ret">Last Name *</label>
+              <input id="lastName_Ret" type="text" placeholder="Last name" required />
+            </div>
           </div>
           <div class="field">
             <label for="participationMain_Ret">Participation Type *</label>
@@ -360,6 +377,7 @@
         </form>
       </div>
     </div>
+
 
     <div id="checkoutView" class="view">
       <div class="form-panel">
