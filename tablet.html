@@ -293,7 +293,7 @@
           </div>
          <div class="field" style="position:relative;">
   <label for="firstName_Ret">First Name *</label>
-  <input id="firstName_Ret" type="text" oninput="filterReturningNames()" autocomplete="off" autocorrect="off" placeholder="Start typing first or last name..." required />
+  <input id="firstName_Ret" type="text" oninput="filterReturningNames()" onchange="splitIfFullName(this)" onblur="splitIfFullName(this)" autocomplete="off" autocorrect="off" placeholder="Start typing first or last name..." required />
   <div id="retNameSuggestions" style="display:none; background:#091733; border:1px solid #e0b841; border-radius:6px; margin-top:4px; max-height:180px; overflow-y:auto;"></div>
 </div>
 
@@ -778,12 +778,22 @@
       });
     }
         function selectReturningVisitor(fullName) {
-      var parts = String(fullName || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
-      document.getElementById('firstName_Ret').value = parts[0] || '';
-      document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
-      var box = document.getElementById('retNameSuggestions');
-      if (box) box.style.display = 'none';
-    }
+  var parts = String(fullName || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
+  var firstEl = document.getElementById('firstName_Ret');
+  var lastEl = document.getElementById('lastName_Ret');
+  var boxEl = document.getElementById('retNameSuggestions');
+
+  if (firstEl) firstEl.value = parts[0] || '';
+  if (lastEl) lastEl.value = parts.slice(1).join(' ') || '';
+  if (boxEl) boxEl.style.display = 'none';
+}
+
+function splitIfFullName(inputEl) {
+  var rawVal = String(inputEl.value || '').replace(/^\s+|\s+$/g, '');
+  if (rawVal.indexOf(' ') !== -1) {
+    selectReturningVisitor(rawVal);
+  }
+}
 
     function filterReturningNames() {
       var input = document.getElementById('firstName_Ret');
