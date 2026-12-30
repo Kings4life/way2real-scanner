@@ -553,14 +553,27 @@
       if (retSuggestBox) retSuggestBox.style.display = 'none';
     }
 
-    if (retFirstInput && retSuggestBox) {
+        if (retFirstInput && retSuggestBox) {
       retFirstInput.oninput = function() {
-        var val = this.value.replace(/^\s+|\s+$/g, '').toLowerCase();
+        var rawVal = this.value.replace(/^\s+|\s+$/g, '');
+        var val = rawVal.toLowerCase();
+
+        // 1. Check if the user just clicked a full name from the <datalist> popup
+        for (var j = 0; j < records.length; j++) {
+          var recName = String(records[j].name || '').replace(/^\s+|\s+$/g, '');
+          if (recName && recName.toLowerCase() === val && recName.indexOf(' ') !== -1) {
+            selectReturningVisitor(recName);
+            return;
+          }
+        }
+
         if (!val) {
           retSuggestBox.style.display = 'none';
           retSuggestBox.innerHTML = '';
           return;
         }
+        // ... keep the rest of your retSuggestBox filtering code right below here ...
+
 
         var seen = {};
         var html = '';
