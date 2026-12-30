@@ -795,43 +795,77 @@ function splitIfFullName(inputEl) {
   }
 }
 
-    function filterReturningNames() {
-      var input = document.getElementById('firstName_Ret');
-      var box = document.getElementById('retNameSuggestions');
-      if (!input || !box) return;
+    function selectReturningVisitor(fullName) {
+  var parts = String(fullName || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
+  var firstEl = document.getElementById('firstName_Ret');
+  var lastEl = document.getElementById('lastName_Ret');
+  var boxEl = document.getElementById('retNameSuggestions');
 
-      var val = input.value.replace(/^\s+|\s+$/g, '').toLowerCase();
-      if (!val) {
-        box.style.display = 'none';
-        box.innerHTML = '';
-        return;
-      }
+  if (firstEl) firstEl.value = parts[0] || '';
+  if (lastEl) lastEl.value = parts.slice(1).join(' ') || '';
+  if (boxEl) {
+    boxEl.style.display = 'none';
+    boxEl.innerHTML = '';
+  }
+}
 
-      var seen = {};
-      var html = '';
-      var count = 0;
+function splitIfFullName(inputEl) {
+  var rawVal = String(inputEl.value || '').replace(/^\s+|\s+$/g, '');
+  if (rawVal.indexOf(' ') !== -1) {
+    selectReturningVisitor(rawVal);
+  }
+}
 
-      for (var i = 0; i < records.length; i++) {
-        var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
-        var key = fullName.toLowerCase();
-        if (fullName && !seen[key] && key.indexOf(val) !== -1) {
-          seen[key] = true;
-          count++;
-          var safeAttr = fullName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-          html += '<div onclick="selectReturningVisitor(\'' + safeAttr + '\')" ' +
-            'style="padding:12px 14px; border-bottom:1px solid #1e3a6e; color:#ffffff; font-size:16px; cursor:pointer;">' +
-            escapeHtml(fullName) + '</div>';
-          if (count >= 8) break;
-        }
-      }
+function filterReturningNames() {
+  var input = document.getElementById('firstName_Ret');
+  var box = document.getElementById('retNameSuggestions');
+  if (!input || !box) return;
 
-      if (count > 0) {
-        box.innerHTML = html;
-        box.style.display = 'block';
-      } else {
-        box.style.display = 'none';
-      }
+  var rawVal = input.value.replace(/^\s+|\s+$/g, '');
+  
+  // If a full name with a space was pasted/autofilled into First Name, split it immediately!
+  if (rawVal.indexOf(' ') !== -1) {
+    selectReturningVisitor(rawVal);
+    return;
+  }
+
+  var val = rawVal.toLowerCase();
+  if (!val) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+
+  var seen = {};
+  var html = '';
+  var count = 0;
+
+  for (var i = 0; i < records.length; i++) {
+    var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
+    var key = fullName.toLowerCase();
+    if (fullName && !seen[key] && key.indexOf(val) !== -1) {
+      seen[key] = true;
+      count++;
+      var safeAttr = fullName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      // Use onmousedown & ontouchstart so tablet taps fire BEFORE input onblur!
+      html += '<div onmousedown="selectReturningVisitor(\'' + safeAttr + '\')" ' +
+        'ontouchstart="selectReturningVisitor(\'' + safeAttr + '\')" ' +
+        'onclick="selectReturningVisitor(\'' + safeAttr + '\')" ' +
+        'style="padding:12px 14px; border-bottom:1px solid #1e3a6e; color:#ffffff; font-size:16px; cursor:pointer;">' +
+        escapeHtml(fullName) + '</div>';
+      if (count >= 8) break;
     }
+  }
+
+  if (count > 0) {
+    box.innerHTML = html;
+    box.style.display = 'block';
+  } else {
+    box.style.display = 'none';
+    box.innerHTML = '';
+  }
+}
+
 
 
     loadPortalConfig();
