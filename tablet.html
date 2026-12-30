@@ -13,7 +13,7 @@
     html, body {
       font-family: Arial, Helvetica, sans-serif;
       background-color: #f4f6fa;
-      background-image: url('https://kings4life.github.io/way2real-scanner/banner-bg.png');
+      background-image: url('https://github.io');
       background-repeat: no-repeat;
       background-position: center top;
       background-attachment: scroll;
@@ -54,6 +54,18 @@
       font-size: 14px;
       font-weight: bold;
     }
+    .refresh-btn {
+      background: #132a54;
+      color: #e0b841;
+      border: 1px solid #e0b841;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 14px;
+      margin-left: 8px;
+      cursor: pointer;
+    }
+    .refresh-btn:disabled { opacity: 0.6; }
     .home-btn {
       background: transparent;
       color: #ffffff;
@@ -62,8 +74,9 @@
       border-radius: 6px;
       font-weight: bold;
       font-size: 14px;
-      margin-left: 10px;
+      margin-left: 8px;
       display: none;
+      cursor: pointer;
     }
     .hero {
       background: #0f2347;
@@ -148,6 +161,7 @@
       border-radius: 6px;
       font-weight: bold;
       font-size: 14px;
+      cursor: pointer;
     }
     .field { margin-bottom: 16px; }
     label { display: block; color: #e0b841; font-weight: bold; margin-bottom: 6px; font-size: 15px; }
@@ -222,7 +236,7 @@
       padding: 10px 16px;
       font-weight: bold;
     }
-        .form-row {
+    .form-row {
       overflow: hidden;
       margin-bottom: 16px;
     }
@@ -234,13 +248,12 @@
     .form-row .field:first-child {
       margin-right: 3%;
     }
-
   </style>
 </head>
 <body>
   <div class="topbar">
     <div class="brand">
-      <img src="https://kings4life.github.io/way2real-scanner/logo.png" alt="WAY2REAL Logo" class="brand-logo" />
+      <img src="https://github.io" alt="WAY2REAL Logo" class="brand-logo" />
       <div class="brand-text">
         <h1>WAY2REAL</h1>
         <p>Community Center • Visitor Portal</p>
@@ -248,7 +261,8 @@
     </div>
     <div class="nav-actions">
       <div class="present-pill">● <span id="presentCount">0 Present Now</span></div>
-      <button type="button" id="topHomeBtn" class="home-btn" onclick="showView('homeView')">← Home</button>
+      <button type="button" id="refreshBtn" class="refresh-btn" onclick="manualRefresh()">↻ Refresh</button>
+      <button type="button" id="topHomeBtn" class="home-btn" onclick="goHomeAndRefresh()">← Home</button>
     </div>
   </div>
 
@@ -280,23 +294,22 @@
       </div>
     </div>
 
+    <!-- VIEW 2: NEW VISITOR FORM -->
     <div id="newVisitorView" class="view">
       <div class="form-panel">
         <div class="form-panel-header">
           <h3>First-Time Visitor Check-In</h3>
-          <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
+          <button type="button" class="back-link" onclick="goHomeAndRefresh()">← Back</button>
         </div>
         <form id="newVisitorForm" autocomplete="off" onsubmit="submitVisitorForm(event, 'New')">
           <div class="field">
             <label for="company_New">Company / Organization</label>
             <input id="company_New" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="Enter company or organization" />
           </div>
-         <div class="field" style="position:relative;">
-  <label for="firstName_Ret">First Name *</label>
-  <input id="firstName_Ret" type="text" oninput="filterReturningNames()" onchange="splitIfFullName(this)" onblur="splitIfFullName(this)" autocomplete="off" autocorrect="off" placeholder="Start typing first or last name..." required />
-  <div id="retNameSuggestions" style="display:none; background:#091733; border:1px solid #e0b841; border-radius:6px; margin-top:4px; max-height:180px; overflow-y:auto;"></div>
-</div>
-
+          <div class="field">
+            <label for="firstName_New">First Name *</label>
+            <input id="firstName_New" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="First name" required />
+          </div>
           <div class="field">
             <label for="lastName_New">Last Name *</label>
             <input id="lastName_New" type="text" autocomplete="one-time-code" autocorrect="off" placeholder="Last name" required />
@@ -334,23 +347,23 @@
       </div>
     </div>
 
-        <!-- VIEW 3: RETURNING VISITOR FORM -->
+    <!-- VIEW 3: RETURNING VISITOR FORM -->
     <div id="returningVisitorView" class="view">
       <div class="form-panel">
         <div class="form-panel-header">
           <h3>Returning Visitor Check-In</h3>
-          <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
+          <button type="button" class="back-link" onclick="goHomeAndRefresh()">← Back</button>
         </div>
-        <form id="returningVisitorForm" onsubmit="submitVisitorForm(event, 'Ret')">
-          <datalist id="returningNamesList"></datalist>
+        <form id="returningVisitorForm" autocomplete="off" onsubmit="submitVisitorForm(event, 'Ret')">
           <div class="form-row">
-            <div class="field">
+            <div class="field" style="position:relative;">
               <label for="firstName_Ret">First Name *</label>
-              <input id="firstName_Ret" list="returningNamesList" type="text" placeholder="First name" required />
+              <input id="firstName_Ret" type="text" oninput="filterReturningNames()" onchange="splitIfFullName(this)" onblur="splitIfFullName(this)" autocomplete="off" autocorrect="off" placeholder="Start typing first or last name..." required />
+              <div id="retNameSuggestions" style="display:none; background:#091733; border:1px solid #e0b841; border-radius:6px; margin-top:4px; max-height:180px; overflow-y:auto;"></div>
             </div>
             <div class="field">
               <label for="lastName_Ret">Last Name *</label>
-              <input id="lastName_Ret" type="text" placeholder="Last name" required />
+              <input id="lastName_Ret" type="text" autocomplete="off" autocorrect="off" placeholder="Last name" required />
             </div>
           </div>
           <div class="field">
@@ -378,12 +391,11 @@
       </div>
     </div>
 
-
     <div id="checkoutView" class="view">
       <div class="form-panel">
         <div class="form-panel-header">
           <h3>Visitor Check-Out</h3>
-          <button type="button" class="back-link" onclick="showView('homeView')">← Back</button>
+          <button type="button" class="back-link" onclick="goHomeAndRefresh()">← Back</button>
         </div>
         <div class="field">
           <label for="checkoutSearch">Search Your Name</label>
@@ -405,7 +417,7 @@
     </div>
   </div>
   <script>
-    var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzIEpJHiliaahnFRhvsLMEwmhmbaiZ_CL5FH2gXEsp8GTkKTha8ZwuSY4v8j-D3y9FW/exec';
+    var APPS_SCRIPT_URL = 'https://google.com';
     var records = [];
     var pendingCheckinData = null;
 
@@ -447,6 +459,38 @@
         document.getElementById('checkoutSearch').value = '';
         renderActiveVisitors();
       }
+    }
+
+    function goHomeAndRefresh() {
+      var newForm = document.getElementById('newVisitorForm');
+      var retForm = document.getElementById('returningVisitorForm');
+      var boxEl = document.getElementById('retNameSuggestions');
+      if (newForm) newForm.reset();
+      if (retForm) retForm.reset();
+      if (boxEl) {
+        boxEl.style.display = 'none';
+        boxEl.innerHTML = '';
+      }
+      updateParticipationSub('New');
+      updateParticipationSub('Ret');
+      showView('homeView');
+      loadData();
+    }
+
+    function manualRefresh() {
+      var btn = document.getElementById('refreshBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '↻ Syncing...';
+      }
+      loadPortalConfig();
+      loadData(function() {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '↻ Refresh';
+        }
+        showNotice('Visitor list synced!', 'good');
+      });
     }
 
     function showNotice(text, type) {
@@ -511,98 +555,96 @@
       });
     }
 
-        function loadData() {
+    function loadData(doneCallback) {
       callBackend({ action: 'getVisits' }, function(data) {
         records = data || [];
         var activeCount = 0;
-        var seen = {};
-        var optionsHtml = '';
 
         for (var i = 0; i < records.length; i++) {
           var outStr = String(records[i].out || '').trim();
           if (!outStr || outStr === '—' || outStr === '-') {
             activeCount++;
           }
-          var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
-          var key = fullName.toLowerCase();
-          if (fullName && !seen[key]) {
-            seen[key] = true;
-            optionsHtml += '<option value="' + escapeHtml(fullName) + '">' + escapeHtml(fullName) + '</option>';
-          }
         }
 
         var countEl = document.getElementById('presentCount');
         if (countEl) countEl.innerHTML = activeCount + ' Present Now';
 
-        var datalist = document.getElementById('returningNamesList');
-        if (datalist) datalist.innerHTML = optionsHtml;
-
         renderActiveVisitors();
+        if (doneCallback) doneCallback();
       }, function(err) {
         showNotice(err.message, 'warn');
+        if (doneCallback) doneCallback();
       });
     }
 
-        var retFirstInput = document.getElementById('firstName_Ret');
-    var retSuggestBox = document.getElementById('retNameSuggestions');
-
     function selectReturningVisitor(fullName) {
       var parts = String(fullName || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
-      document.getElementById('firstName_Ret').value = parts[0] || '';
-      document.getElementById('lastName_Ret').value = parts.slice(1).join(' ') || '';
-      if (retSuggestBox) retSuggestBox.style.display = 'none';
+      var firstEl = document.getElementById('firstName_Ret');
+      var lastEl = document.getElementById('lastName_Ret');
+      var boxEl = document.getElementById('retNameSuggestions');
+
+      if (firstEl) firstEl.value = parts[0] || '';
+      if (lastEl) lastEl.value = parts.slice(1).join(' ') || '';
+      if (boxEl) {
+        boxEl.style.display = 'none';
+        boxEl.innerHTML = '';
+      }
     }
 
-        if (retFirstInput && retSuggestBox) {
-      retFirstInput.oninput = function() {
-        var rawVal = this.value.replace(/^\s+|\s+$/g, '');
-        var val = rawVal.toLowerCase();
-
-        // 1. Check if the user just clicked a full name from the <datalist> popup
-        for (var j = 0; j < records.length; j++) {
-          var recName = String(records[j].name || '').replace(/^\s+|\s+$/g, '');
-          if (recName && recName.toLowerCase() === val && recName.indexOf(' ') !== -1) {
-            selectReturningVisitor(recName);
-            return;
-          }
-        }
-
-        if (!val) {
-          retSuggestBox.style.display = 'none';
-          retSuggestBox.innerHTML = '';
-          return;
-        }
-        // ... keep the rest of your retSuggestBox filtering code right below here ...
-
-
-        var seen = {};
-        var html = '';
-        var count = 0;
-
-        for (var i = 0; i < records.length; i++) {
-          var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
-          var key = fullName.toLowerCase();
-          if (fullName && !seen[key] && key.indexOf(val) !== -1) {
-            seen[key] = true;
-            count++;
-            var safeAttr = fullName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-            html += '<div onclick="selectReturningVisitor(\'' + safeAttr + '\')" ' +
-              'style="padding:12px 14px; border-bottom:1px solid #1e3a6e; color:#ffffff; font-size:16px; cursor:pointer;">' +
-              escapeHtml(fullName) + '</div>';
-            if (count >= 8) break;
-          }
-        }
-
-        if (count > 0) {
-          retSuggestBox.innerHTML = html;
-          retSuggestBox.style.display = 'block';
-        } else {
-          retSuggestBox.style.display = 'none';
-        }
-      };
+    function splitIfFullName(inputEl) {
+      var rawVal = String(inputEl.value || '').replace(/^\s+|\s+$/g, '');
+      if (rawVal.indexOf(' ') !== -1) {
+        selectReturningVisitor(rawVal);
+      }
     }
 
+    function filterReturningNames() {
+      var input = document.getElementById('firstName_Ret');
+      var box = document.getElementById('retNameSuggestions');
+      if (!input || !box) return;
 
+      var rawVal = input.value.replace(/^\s+|\s+$/g, '');
+      if (rawVal.indexOf(' ') !== -1) {
+        selectReturningVisitor(rawVal);
+        return;
+      }
+
+      var val = rawVal.toLowerCase();
+      if (!val) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+
+      var seen = {};
+      var html = '';
+      var count = 0;
+
+      for (var i = 0; i < records.length; i++) {
+        var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
+        var key = fullName.toLowerCase();
+        if (fullName && !seen[key] && key.indexOf(val) !== -1) {
+          seen[key] = true;
+          count++;
+          var safeAttr = fullName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          html += '<div onmousedown="selectReturningVisitor(\'' + safeAttr + '\')" ' +
+            'ontouchstart="selectReturningVisitor(\'' + safeAttr + '\')" ' +
+            'onclick="selectReturningVisitor(\'' + safeAttr + '\')" ' +
+            'style="padding:12px 14px; border-bottom:1px solid #1e3a6e; color:#ffffff; font-size:16px; cursor:pointer;">' +
+            escapeHtml(fullName) + '</div>';
+          if (count >= 8) break;
+        }
+      }
+
+      if (count > 0) {
+        box.innerHTML = html;
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+    }
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
@@ -777,96 +819,6 @@
         showNotice(err.message, 'warn');
       });
     }
-        function selectReturningVisitor(fullName) {
-  var parts = String(fullName || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
-  var firstEl = document.getElementById('firstName_Ret');
-  var lastEl = document.getElementById('lastName_Ret');
-  var boxEl = document.getElementById('retNameSuggestions');
-
-  if (firstEl) firstEl.value = parts[0] || '';
-  if (lastEl) lastEl.value = parts.slice(1).join(' ') || '';
-  if (boxEl) boxEl.style.display = 'none';
-}
-
-function splitIfFullName(inputEl) {
-  var rawVal = String(inputEl.value || '').replace(/^\s+|\s+$/g, '');
-  if (rawVal.indexOf(' ') !== -1) {
-    selectReturningVisitor(rawVal);
-  }
-}
-
-    function selectReturningVisitor(fullName) {
-  var parts = String(fullName || '').replace(/^\s+|\s+$/g, '').split(/\s+/);
-  var firstEl = document.getElementById('firstName_Ret');
-  var lastEl = document.getElementById('lastName_Ret');
-  var boxEl = document.getElementById('retNameSuggestions');
-
-  if (firstEl) firstEl.value = parts[0] || '';
-  if (lastEl) lastEl.value = parts.slice(1).join(' ') || '';
-  if (boxEl) {
-    boxEl.style.display = 'none';
-    boxEl.innerHTML = '';
-  }
-}
-
-function splitIfFullName(inputEl) {
-  var rawVal = String(inputEl.value || '').replace(/^\s+|\s+$/g, '');
-  if (rawVal.indexOf(' ') !== -1) {
-    selectReturningVisitor(rawVal);
-  }
-}
-
-function filterReturningNames() {
-  var input = document.getElementById('firstName_Ret');
-  var box = document.getElementById('retNameSuggestions');
-  if (!input || !box) return;
-
-  var rawVal = input.value.replace(/^\s+|\s+$/g, '');
-  
-  // If a full name with a space was pasted/autofilled into First Name, split it immediately!
-  if (rawVal.indexOf(' ') !== -1) {
-    selectReturningVisitor(rawVal);
-    return;
-  }
-
-  var val = rawVal.toLowerCase();
-  if (!val) {
-    box.style.display = 'none';
-    box.innerHTML = '';
-    return;
-  }
-
-  var seen = {};
-  var html = '';
-  var count = 0;
-
-  for (var i = 0; i < records.length; i++) {
-    var fullName = String(records[i].name || '').replace(/^\s+|\s+$/g, '');
-    var key = fullName.toLowerCase();
-    if (fullName && !seen[key] && key.indexOf(val) !== -1) {
-      seen[key] = true;
-      count++;
-      var safeAttr = fullName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-      // Use onmousedown & ontouchstart so tablet taps fire BEFORE input onblur!
-      html += '<div onmousedown="selectReturningVisitor(\'' + safeAttr + '\')" ' +
-        'ontouchstart="selectReturningVisitor(\'' + safeAttr + '\')" ' +
-        'onclick="selectReturningVisitor(\'' + safeAttr + '\')" ' +
-        'style="padding:12px 14px; border-bottom:1px solid #1e3a6e; color:#ffffff; font-size:16px; cursor:pointer;">' +
-        escapeHtml(fullName) + '</div>';
-      if (count >= 8) break;
-    }
-  }
-
-  if (count > 0) {
-    box.innerHTML = html;
-    box.style.display = 'block';
-  } else {
-    box.style.display = 'none';
-    box.innerHTML = '';
-  }
-}
-
-
 
     loadPortalConfig();
     loadData();
