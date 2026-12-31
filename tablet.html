@@ -457,6 +457,8 @@
     };
 
     function showView(viewId) {
+      clearInterval(checkoutReturnTimer);
+      checkoutReturnTimer = null;
       var views = document.querySelectorAll('.view');
       for (var i = 0; i < views.length; i++) {
         views[i].className = 'view';
@@ -468,6 +470,7 @@
         renderActiveVisitors();
       }
     }
+
 
     function goHomeAndRefresh() {
       var newForm = document.getElementById('newVisitorForm');
@@ -818,11 +821,26 @@
       loadData();
     }
 
+        var checkoutReturnTimer = null;
+
     function handleCheckout(id) {
       callBackend({ action: 'checkout', id: id }, function(res) {
-        showNotice(res.name + ' has been checked out. Have a great day!', 'good');
-        showView('homeView');
-        loadData();
+        var secondsLeft = 4; // Adjust how many seconds before returning home
+        clearInterval(checkoutReturnTimer);
+
+        showNotice(res.name + ' has been checked out. Have a great day! (Returning to Home in ' + secondsLeft + 's...)', 'good');
+        loadData(); // Refresh the active list right away so they see their name removed
+
+        checkoutReturnTimer = setInterval(function() {
+          secondsLeft--;
+          if (secondsLeft > 0) {
+            showNotice(res.name + ' has been checked out. Have a great day! (Returning to Home in ' + secondsLeft + 's...)', 'good');
+          } else {
+            clearInterval(checkoutReturnTimer);
+            checkoutReturnTimer = null;
+            showView('homeView');
+          }
+        }, 1000);
       }, function(err) {
         showNotice(err.message, 'warn');
       });
